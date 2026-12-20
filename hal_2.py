@@ -21,15 +21,33 @@ def load_profil():
     data["cluster"] = art["model"].predict(data[art["fitur"]])
     return data.groupby("cluster")[art["fitur"]].mean()
 
+def format_angka(x):
+    return f"{x:,}".replace(",", ".")
+
 artefak = load_model()
 model = artefak["model"]
 nama = artefak["nama"]
 fitur = artefak["fitur"]
+info = artefak["info"]
 profil = load_profil()
 
 st.sidebar.markdown("#### Halaman Klasterisasi 🧩")
 st.title("Klasterisasi Mahasiswa")
 st.write("Masukkan data mahasiswa untuk mengetahui kelompok profil yang paling sesuai.")
+
+with st.expander("Tentang model"):
+    st.markdown(
+        f"""
+        - **Algoritma**: KMeans Clustering dengan k = 3 dan StandardScaler dalam satu pipeline
+        - **Fitur**: jam belajar, kehadiran, jam penggunaan AI, jam tidur, IPK sebelumnya, dan nilai ujian akhir
+        - **Dataset**: {format_angka(info['n_bersih'])} baris setelah pembersihan dari {format_angka(info['n_awal'])} baris awal
+        """
+    )
+    st.markdown("**Metrik evaluasi (Silhouette Score)**")
+    st.table(pd.DataFrame({
+        "Model": ["KMeans (dipilih)", "Agglomerative Clustering"],
+        "Silhouette Score": [info["silhouette"], info["silhouette_pembanding"]],
+    }))
 
 st.subheader("Input Data")
 col1, col2, col3 = st.columns(3)
