@@ -1,16 +1,15 @@
 import streamlit as st
 
-st.title("🎓 Aplikasi Prediksi Nilai Ujian Mahasiswa")
+st.title("🎓 Aplikasi Klasterisasi Mahasiswa")
 st.write(
-    "Aplikasi ini menganalisis hubungan kebiasaan belajar dan penggunaan AI "
-    "dengan nilai ujian akhir mahasiswa, lalu memprediksi nilai ujian "
-    "berdasarkan kebiasaan tersebut."
+    "Aplikasi ini mengelompokkan mahasiswa berdasarkan kebiasaan belajar, "
+    "kehadiran, penggunaan AI, jam tidur, IPK sebelumnya, dan nilai ujian akhir."
 )
 st.markdown(
     """
     **Menu yang tersedia:**
-    - **EDA**: eksplorasi data kebiasaan belajar, penggunaan AI, dan nilai ujian.
-    - **Prediksi Nilai Ujian**: estimasi nilai ujian akhir dengan model regresi linear.
+    - **EDA**: eksplorasi data mahasiswa dan hubungan antarvariabel.
+    - **Klasterisasi Mahasiswa**: menentukan kelompok profil mahasiswa dari data yang dimasukkan.
     """
 )
 st.sidebar.markdown("#### Halaman Utama 🏠")

@@ -6,17 +6,30 @@ from pathlib import Path
 st.set_page_config(layout="wide")
 
 BASE_DIR = Path(__file__).parent
-MODEL_PATH = BASE_DIR / "model_nilai.pkl"
+MODEL_PATH = BASE_DIR / "model_klaster.pkl"
+DATA_PATH = BASE_DIR / "dataset/dataset_bersih_pulih.csv"
 
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_PATH)
 
-model = load_model()
+@st.cache_data
+def load_profil():
+    # Profil rata-rata tiap cluster dihitung dari data latih
+    data = pd.read_csv(DATA_PATH)
+    art = load_model()
+    data["cluster"] = art["model"].predict(data[art["fitur"]])
+    return data.groupby("cluster")[art["fitur"]].mean()
 
-st.sidebar.markdown("#### Halaman Prediksi 💡")
-st.title("Prediksi Nilai Ujian Akhir Mahasiswa")
-st.write("Masukkan kebiasaan belajar dan penggunaan AI untuk memperoleh estimasi nilai ujian akhir.")
+artefak = load_model()
+model = artefak["model"]
+nama = artefak["nama"]
+fitur = artefak["fitur"]
+profil = load_profil()
+
+st.sidebar.markdown("#### Halaman Klasterisasi 🧩")
+st.title("Klasterisasi Mahasiswa")
+st.write("Masukkan data mahasiswa untuk mengetahui kelompok profil yang paling sesuai.")
 
 st.subheader("Input Data")
 col1, col2, col3 = st.columns(3)
@@ -33,34 +46,33 @@ with col2:
 with col3:
     gpa = st.number_input("IPK sebelumnya", min_value=0.0, max_value=4.0,
                           value=3.00, step=0.01, format="%.2f")
-    purpose = st.selectbox("Tujuan penggunaan AI",
-                           ["Summarization", "Concept Understanding",
-                            "Direct Assignment Solving", "Not Used"])
+    exam = st.number_input("Nilai ujian akhir", min_value=0.0, max_value=100.0,
+                           value=70.0, step=0.5, format="%.2f")
 
-if st.button("Prediksi Nilai Ujian", type="primary"):
+if st.button("Tentukan Klaster", type="primary"):
     data_baru = pd.DataFrame([{
         "Study_Hours_Per_Day": study,
         "Attendance_Percentage": attendance,
         "AI_Tools_Usage_Hours": ai_hours,
         "Sleep_Hours_Per_Night": sleep,
         "Previous_GPA": gpa,
-        "AI_Usage_Purpose": purpose,
-    }])
+        "Final_Exam_Score": exam,
+    }])[fitur]
 
-    hasil = float(model.predict(data_baru)[0])
+    label = int(model.predict(data_baru)[0])
 
-    st.subheader("Hasil Prediksi")
-    st.metric("Estimasi Nilai Ujian Akhir", f"{hasil:.2f}")
+    st.subheader("Hasil Klasterisasi")
+    st.metric("Kelompok Mahasiswa", nama[label])
+    st.success(f"Data ini masuk ke kelompok **{nama[label]}** (cluster {label}).")
 
-    if 0 <= hasil <= 100:
-        st.success(f"Estimasi nilai ujian akhir mahasiswa adalah {hasil:.2f}.")
-    else:
-        st.warning(f"Model menghasilkan estimasi {hasil:.2f}, di luar rentang 0–100. Hasil perlu ditinjau.")
+    st.subheader("Profil Rata-rata Kelompok")
+    tabel = profil.rename(index=nama).T.round(2)
+    st.dataframe(tabel)
 
     with st.expander("Lihat data yang dikirim ke model"):
         st.dataframe(data_baru)
 
 st.caption(
-    "Hasil merupakan estimasi model berdasarkan pola pada data latih, "
-    "bukan jaminan nilai ujian mahasiswa."
+    "Kelompok ditentukan berdasarkan kemiripan dengan profil rata-rata data latih. "
+    "Hasil merupakan pengelompokan, bukan penilaian individu."
 )
