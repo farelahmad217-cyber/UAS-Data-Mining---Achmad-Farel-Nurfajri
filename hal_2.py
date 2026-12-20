@@ -2,12 +2,12 @@ import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+from data_utils import muat_data_bersih
 
 st.set_page_config(layout="wide")
 
 BASE_DIR = Path(__file__).parent
 MODEL_PATH = BASE_DIR / "model_klaster.pkl"
-DATA_PATH = BASE_DIR / "dataset/dataset_bersih_pulih.csv"
 
 @st.cache_resource
 def load_model():
@@ -16,7 +16,7 @@ def load_model():
 @st.cache_data
 def load_profil():
     # Profil rata-rata tiap cluster dihitung dari data latih
-    data = pd.read_csv(DATA_PATH)
+    data = muat_data_bersih()
     art = load_model()
     data["cluster"] = art["model"].predict(data[art["fitur"]])
     return data.groupby("cluster")[art["fitur"]].mean()

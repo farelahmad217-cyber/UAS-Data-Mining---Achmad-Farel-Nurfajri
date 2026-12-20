@@ -1,22 +1,15 @@
 import streamlit as st
-import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from pathlib import Path
+from data_utils import muat_data_bersih, KOLOM_NUMERIK
 
 st.set_page_config(layout="wide")
 
-BASE_DIR = Path(__file__).parent
-DATA_PATH = BASE_DIR / "dataset/dataset_bersih_pulih.csv"
-
 @st.cache_data
 def load_data():
-    return pd.read_csv(DATA_PATH)
+    return muat_data_bersih()
 
 df = load_data()
-
-kolom = ["Study_Hours_Per_Day", "Attendance_Percentage", "AI_Tools_Usage_Hours",
-         "Sleep_Hours_Per_Night", "Previous_GPA", "Final_Exam_Score"]
 
 st.sidebar.markdown("#### Halaman EDA 🔍")
 st.title("Exploratory Data Analysis")
@@ -31,7 +24,7 @@ st.subheader("Sampel Data")
 st.dataframe(df.head())
 
 st.subheader("Statistik Deskriptif")
-st.dataframe(df[kolom].describe().T)
+st.dataframe(df[KOLOM_NUMERIK].describe().T)
 
 st.subheader("1. Distribusi Nilai Ujian Akhir")
 fig, ax = plt.subplots(figsize=(8, 4))
@@ -54,7 +47,7 @@ plt.close(fig)
 
 st.subheader("3. Korelasi Antarvariabel")
 fig, ax = plt.subplots(figsize=(8, 6))
-sns.heatmap(df[kolom].corr(), annot=True, fmt=".2f",
+sns.heatmap(df[KOLOM_NUMERIK].corr(), annot=True, fmt=".2f",
             cmap="Blues", vmin=-1, vmax=1, ax=ax)
 ax.set_title("Matriks Korelasi")
 st.pyplot(fig)
