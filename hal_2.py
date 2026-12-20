@@ -2,7 +2,9 @@ import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
-from data_utils import muat_data_bersih
+from data_utils import muat_data_bersih, DATA_RAW
+from sklearn.metrics import silhouette_score
+from sklearn.cluster import AgglomerativeClustering
 
 st.set_page_config(layout="wide")
 
@@ -21,6 +23,22 @@ def load_profil():
     data["cluster"] = art["model"].predict(data[art["fitur"]])
     return data.groupby("cluster")[art["fitur"]].mean()
 
+@st.cache_data
+def hitung_info():
+    # Dihitung langsung dari data, supaya tidak bergantung pada isi file pkl
+    art = load_model()
+    n_awal = len(pd.read_csv(DATA_RAW, sep=";", dtype=str))
+    df = muat_data_bersih()
+    Xs = art["model"][0].transform(df[art["fitur"]])
+    labels = art["model"].predict(df[art["fitur"]])
+    agg = AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(Xs)
+    return {
+        "n_awal": n_awal,
+        "n_bersih": len(df),
+        "silhouette": round(float(silhouette_score(Xs, labels)), 4),
+        "silhouette_pembanding": round(float(silhouette_score(Xs, agg)), 4),
+    }
+
 def format_angka(x):
     return f"{x:,}".replace(",", ".")
 
@@ -28,7 +46,7 @@ artefak = load_model()
 model = artefak["model"]
 nama = artefak["nama"]
 fitur = artefak["fitur"]
-info = artefak["info"]
+info = hitung_info()
 profil = load_profil()
 
 st.sidebar.markdown("#### Halaman Klasterisasi 🧩")
